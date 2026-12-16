@@ -57,6 +57,18 @@ export const MUSCLE_BY_ID = Object.fromEntries(MUSCLES.map(m => [m.id, m]));
 // Vídeo para la actividad independiente "Tabla de abdominales" (no es un grupo muscular de MUSCLES).
 export const ABS_TIP = { exercise: 'Rutina de abdominales en casa', url: 'https://www.youtube.com/watch?v=wCm9Vcsys3E' };
 
+// Un vídeo tutorial por cada deporte (aparte de Gimnasio, que usa el `tip` de MUSCLES,
+// y Tabla de abdominales, que usa ABS_TIP). Mismo criterio: elegidos a mano, reales.
+export const TYPE_TIPS = {
+  running:    { exercise: 'Técnica de carrera', url: 'https://www.youtube.com/watch?v=Z8h6n8b6iXo' },
+  cycling:    { exercise: 'Técnica de pedaleo', url: 'https://www.youtube.com/watch?v=dDh8VS6pfrU' },
+  walking:    { exercise: 'Técnica para caminar rápido', url: 'https://www.youtube.com/watch?v=zzX2wSnp-aY' },
+  elliptical: { exercise: 'Uso correcto de la elíptica', url: 'https://www.youtube.com/watch?v=KyhySTaOC8M' },
+  spinning:   { exercise: 'Postura en spinning', url: 'https://www.youtube.com/watch?v=0XnozxOwtBs' },
+  football:   { exercise: 'Calentamiento pre-partido', url: 'https://www.youtube.com/watch?v=X3jkoi6O6tY' },
+  other:      { exercise: 'Calentamiento general', url: 'https://www.youtube.com/watch?v=mHP_rcA0xEc' },
+};
+
 export const RUN_KINDS = ['Rodaje', 'Series', 'Tirada larga', 'Fartlek', 'Tempo', 'Recuperación', 'Competición'];
 export const CYCLE_KINDS = ['Carretera', 'Montaña (MTB)', 'Ciudad', 'Rodillo (indoor)', 'Gravel'];
 export const WALK_KINDS = ['Paseo', 'Caminata rápida', 'Senderismo', 'Recuperación'];

@@ -8,8 +8,14 @@ import { today, fmtDateLong, fmtPace, paceSec, fmtNum, num, esc } from './utils.
 const QUICK_MIN = [30, 45, 60, 75, 90, 120];
 
 // Selector de tipo → luego formulario en la misma hoja
-export function newActivity({ date = today(), status } = {}) {
+export function newActivity({ date = today(), status, type, data } = {}) {
   status = status || (date > today() ? 'planned' : 'done');
+  if (type) {
+    // Tipo ya decidido (p. ej. "Planificarlo" desde el entrenador virtual): saltar la rejilla de tipos
+    const sheet = openSheet('');
+    renderForm(sheet, { type, date, status, duration_min: null, data: data || {}, notes: '' }, true);
+    return;
+  }
   const sheet = openSheet(`
     <h2 class="sheet-title">¿Qué actividad?</h2>
     <p class="sheet-sub">${status === 'planned' ? 'Planificar para el' : 'Registrar el'} ${fmtDateLong(date)}</p>

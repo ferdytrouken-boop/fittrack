@@ -1,13 +1,13 @@
 // FitTrack — aplicación principal
 import * as db from './db.js';
-import { TYPES, TYPE_ORDER, MUSCLES, MUSCLE_BY_ID, STATUS, ABS_TIP } from './catalog.js';
+import { TYPES, TYPE_ORDER, MUSCLES, MUSCLE_BY_ID, STATUS, ABS_TIP, TYPE_TIPS } from './catalog.js';
 import { icon } from './icons.js';
 import { openSheet, toast, ask } from './ui.js';
 import { newActivity, editActivity } from './form.js';
 import { stackedBars, simpleBars, ring, lineChart } from './charts.js';
 import {
   today, addDays, weekStart, weekDays, isoWeek, diffDays, dow, dayNum, monShort, monthLabel,
-  fmtDate, fmtDateLong, relDay, fmtMin, fmtHours, fmtHM, fmtHMS, paceSec, fmtPace, fmtNum, num, esc, fromISO, toISO, nearestFriday,
+  fmtDate, fmtDateLong, relDay, fmtMin, fmtHours, fmtHM, fmtHMS, paceSec, fmtPace, fmtNum, num, esc, fromISO, toISO, nearestFriday, dowLong,
 } from './utils.js';
 
 const app = document.getElementById('app');
@@ -123,18 +123,59 @@ function pickStable(pool, seed) {
   return pool[h % pool.length];
 }
 
-function coachMessage(t, all) {
-  // 1) Si hoy toca Gimnasio con grupo muscular, o Tabla de abdominales: sugerir un ejercicio con vídeo
-  const todaysGym = all.find(a => a.date === t && a.status !== 'skipped' && a.type === 'gym' && a.data?.muscles?.length);
-  if (todaysGym) {
-    const m = MUSCLE_BY_ID[todaysGym.data.muscles[0]];
-    if (m?.tip) return { text: `Hoy toca ${m.label.toLowerCase()}. Si te falta un ejercicio, prueba con ${m.tip.exercise}.`, tip: m.tip };
+function tipFor(a) {
+  if (a.type === 'gym' && a.data?.muscles?.length) return MUSCLE_BY_ID[a.data.muscles[0]]?.tip;
+  if (a.type === 'abs') return ABS_TIP;
+  return TYPE_TIPS[a.type];
+}
+
+// "los lunes", "los miércoles", "los sábados"... (los días que ya acaban en "s" no cambian en plural)
+const pluralDow = t => { const d = dowLong(t); return d.endsWith('s') ? d : d + 's'; };
+
+// ¿Qué sueles meter este día de la semana? (mismo tipo, o mismo grupo muscular si es Gimnasio),
+// con al menos 2 precedentes. Sirve para ayudar a planificar, no sólo para animar.
+function weekdaySuggestion(all, t) {
+  const dowOf = a => (fromISO(a.date).getDay() + 6) % 7;
+  const todayDow = (fromISO(t).getDay() + 6) % 7;
+  const onThisDow = all.filter(a => a.status !== 'skipped' && a.date < t && dowOf(a) === todayDow);
+  if (onThisDow.length < 2) return null;
+  const counts = {};
+  onThisDow.forEach(a => {
+    const key = a.type === 'gym' && a.data?.muscles?.length ? `gym:${a.data.muscles[0]}` : a.type;
+    counts[key] = (counts[key] || 0) + 1;
+  });
+  const [topKey, topCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+  if (topCount < 2) return null;
+  if (topKey.startsWith('gym:')) {
+    const mid = topKey.slice(4), m = MUSCLE_BY_ID[mid];
+    if (!m) return null;
+    return { type: 'gym', muscle: mid, label: `gimnasio (${m.label.toLowerCase()})`, tip: m.tip };
   }
-  if (all.some(a => a.date === t && a.status !== 'skipped' && a.type === 'abs')) {
-    return { text: 'Hoy toca tabla de abdominales. Aquí tienes una rutina para seguirla paso a paso.', tip: ABS_TIP };
+  if (!TYPES[topKey]) return null;
+  return { type: topKey, label: TYPES[topKey].label.toLowerCase(), tip: tipFor({ type: topKey }) };
+}
+
+function coachMessage(t, all) {
+  // 1) Lo que toca HOY, sea cual sea el deporte: sugerir su vídeo correspondiente
+  const todays = all.find(a => a.date === t && a.status !== 'skipped');
+  if (todays) {
+    const tip = tipFor(todays);
+    const label = todays.type === 'gym' && tip ? MUSCLE_BY_ID[todays.data.muscles[0]].label.toLowerCase() : TYPES[todays.type].label.toLowerCase();
+    if (tip) return { text: `Hoy toca ${label}. Si quieres repasar la técnica: ${tip.exercise}.`, tip };
+    return { text: `Hoy toca ${label}. ¡A por ello!` };
   }
 
-  // 2) El grupo muscular más abandonado (si ya has entrenado gimnasio alguna vez)
+  // 2) Nada hoy todavía: si sueles meter algo concreto este día de la semana, ofrecer planificarlo ya mismo
+  const sug = weekdaySuggestion(all, t);
+  if (sug) {
+    return {
+      text: `Los ${pluralDow(t)} sueles meter ${sug.label}. ¿Lo planificamos para hoy?`,
+      tip: sug.tip,
+      quickPlan: { type: sug.type, muscle: sug.muscle },
+    };
+  }
+
+  // 3) El grupo muscular más abandonado (si ya has entrenado gimnasio alguna vez) — también planificable
   const gymsDone = all.filter(a => a.type === 'gym' && a.status === 'done' && a.data?.muscles?.length);
   if (gymsDone.length) {
     const rows = MUSCLES.map(m => {
@@ -144,23 +185,24 @@ function coachMessage(t, all) {
     const neglected = rows[0];
     if (neglected.ago === Infinity || neglected.ago > 9) {
       const txt = neglected.ago === Infinity
-        ? `Aún no le has metido a ${neglected.m.label.toLowerCase()}. ¿Te animas hoy?`
-        : `Llevas ${neglected.ago} días sin entrenar ${neglected.m.label.toLowerCase()}. Prueba con ${neglected.m.tip.exercise}.`;
-      return { text: txt, tip: neglected.m.tip };
+        ? `Aún no le has metido a ${neglected.m.label.toLowerCase()}. ¿Lo planificamos para hoy?`
+        : `Llevas ${neglected.ago} días sin entrenar ${neglected.m.label.toLowerCase()}. ¿Lo planificamos para hoy?`;
+      return { text: txt, tip: neglected.m.tip, quickPlan: { type: 'gym', muscle: neglected.m.id } };
     }
   }
 
-  // 3) Nada planificado el resto de la semana
+  // 4) Nada planificado el resto de la semana
   const ws = weekStart(t), we = addDays(ws, 6);
   const restWeek = all.filter(a => a.date >= t && a.date <= we && a.status === 'planned');
   if (!restWeek.length) return { text: 'Esta semana todavía no tienes nada planificado — organiza algo en la pestaña Plan.' };
 
-  // 4) Frase de ánimo general, estable para hoy
+  // 5) Frase de ánimo general, estable para hoy
   return { text: pickStable(COACH_PHRASES, t) };
 }
 
 function coachCard() {
   const msg = coachMessage(today(), db.all());
+  const qp = msg.quickPlan;
   return `<section class="coach">
     <div class="mascot" aria-hidden="true">
       <svg viewBox="0 0 120 120">
@@ -176,7 +218,10 @@ function coachCard() {
     </div>
     <div class="speech">
       <p>${esc(msg.text)}</p>
-      ${msg.tip ? `<a class="btn ghost sm" href="${esc(msg.tip.url)}" target="_blank" rel="noopener noreferrer">${icon('play')} "${esc(msg.tip.exercise)}" en YouTube</a>` : ''}
+      <div class="speech-actions">
+        ${msg.tip ? `<a class="btn ghost sm" href="${esc(msg.tip.url)}" target="_blank" rel="noopener noreferrer">${icon('play')} "${esc(msg.tip.exercise)}" en YouTube</a>` : ''}
+        ${qp ? `<button type="button" class="btn primary sm" data-action="quickplan" data-qp-type="${esc(qp.type)}" data-qp-muscle="${esc(qp.muscle || '')}">${icon('plus')} Planificarlo</button>` : ''}
+      </div>
     </div>
   </section>`;
 }
@@ -772,6 +817,7 @@ app.addEventListener('click', async e => {
   if (comp) { e.stopPropagation(); const a = db.get(comp.dataset.complete); if (a) editActivity(a, { status: 'done' }); return; }
   if (ds.nav) { state.view = ds.nav; db.prefs.set('view', ds.nav); render(); window.scrollTo(0, 0); }
   else if (ds.action === 'add') newActivity({ date: state.view === 'plan' && state.planWeek > today() ? state.planWeek : today() });
+  else if (ds.action === 'quickplan') newActivity({ date: today(), status: 'planned', type: ds.qpType, data: ds.qpMuscle ? { muscles: [ds.qpMuscle] } : {} });
   else if (ds.action === 'settings') openSettings();
   else if (ds.action === 'weight') openWeightLog(ds.weightDate || undefined);
   else if (ds.action === 'sync') { await db.sync(); toast(db.pendingCount() ? 'Sin conexión: se sincronizará más tarde' : 'Sincronizado', db.pendingCount() ? 'info' : 'ok'); }

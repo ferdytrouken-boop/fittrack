@@ -25,7 +25,7 @@ App móvil (PWA para Android) para **registrar y planificar tu actividad física
 | 📜 **Historial** | Agrupado **por mes o por semana** (selector arriba), con filtros por deporte y totales. |
 | 📊 **Estadísticas** | Minutos por semana/mes (eje en **h:mm**), reparto por deporte, récords de running y bici, totales de caminata y elíptica, evolución del FTP, balance de fútbol, **días desde que entrenaste cada grupo muscular** y evolución del peso corporal. |
 | ⚖️ **Peso corporal** | Registra tu peso (pensado para hacerlo cada viernes), con recordatorio en Hoy si aún no lo has apuntado esa semana. Gráfica de evolución, historial editable y resumen en Estadísticas. Accesible desde Ajustes. |
-| 🤖 **Mascota / entrenador** | En la pestaña Hoy: un personaje animado que te anima y te orienta sin usar IA (por reglas): si hoy tienes Gimnasio o Tabla de abdominales planificados, te sugiere un ejercicio con un vídeo real de YouTube; si no, te avisa del grupo muscular que más abandonado tienes, o te anima a planificar la semana. |
+| 🤖 **Mascota / entrenador** | En la pestaña Hoy: un personaje animado que te anima y te orienta sin usar IA (por reglas). Si hoy tienes planificado cualquier deporte (no solo Gimnasio), te sugiere un vídeo real de YouTube con la técnica de ese deporte en concreto. Si no tienes nada hoy, mira tu histórico: si sueles meter algo concreto ese día de la semana, te lo sugiere con un botón de "Planificarlo" que lo añade directamente. Si no hay patrón, te avisa del grupo muscular que más abandonado tienes (también planificable con un toque). |
 | 💾 **Backup** | Exportar / importar JSON desde Ajustes (incluye actividades y peso). |
 
 ---
