@@ -155,6 +155,20 @@ function weekdaySuggestion(all, t) {
   return { type: topKey, label: TYPES[topKey].label.toLowerCase(), tip: tipFor({ type: topKey }) };
 }
 
+// Para los próximos `days` días (sin contar hoy): si ese día no tiene ya algo
+// metido, y hay un patrón claro para ese día de la semana, lo proponemos.
+// Así el entrenador puede "rellenar" la semana que viene de un tirón, no solo hoy.
+function weekAheadPlan(all, t, days = 7) {
+  const out = [];
+  for (let i = 1; i <= days; i++) {
+    const d = addDays(t, i);
+    if (all.some(a => a.date === d && a.status !== 'skipped')) continue;
+    const sug = weekdaySuggestion(all, d);
+    if (sug) out.push({ date: d, type: sug.type, muscle: sug.muscle, label: sug.label });
+  }
+  return out;
+}
+
 function coachMessage(t, all) {
   // 1) Lo que toca HOY, sea cual sea el deporte: sugerir su vídeo correspondiente
   const todays = all.find(a => a.date === t && a.status !== 'skipped');
@@ -201,8 +215,10 @@ function coachMessage(t, all) {
 }
 
 function coachCard() {
-  const msg = coachMessage(today(), db.all());
+  const t = today(), all = db.all();
+  const msg = coachMessage(t, all);
   const qp = msg.quickPlan;
+  const weekPlan = weekAheadPlan(all, t);
   return `<section class="coach">
     <div class="mascot" aria-hidden="true">
       <svg viewBox="0 0 120 120">
@@ -222,6 +238,9 @@ function coachCard() {
         ${msg.tip ? `<a class="btn ghost sm" href="${esc(msg.tip.url)}" target="_blank" rel="noopener noreferrer">${icon('play')} "${esc(msg.tip.exercise)}" en YouTube</a>` : ''}
         ${qp ? `<button type="button" class="btn primary sm" data-action="quickplan" data-qp-type="${esc(qp.type)}" data-qp-muscle="${esc(qp.muscle || '')}">${icon('plus')} Planificarlo</button>` : ''}
       </div>
+      ${weekPlan.length >= 2 ? `
+        <p class="coach-sub">La semana que viene puedo dejártela lista: ${weekPlan.map(w => `${dow(w.date)} ${w.label}`).join(', ')}.</p>
+        <button type="button" class="btn ghost sm" data-action="planweek" data-plan="${esc(JSON.stringify(weekPlan))}">${icon('calendar')} Planificar la semana</button>` : ''}
     </div>
   </section>`;
 }
@@ -818,6 +837,18 @@ app.addEventListener('click', async e => {
   if (ds.nav) { state.view = ds.nav; db.prefs.set('view', ds.nav); render(); window.scrollTo(0, 0); }
   else if (ds.action === 'add') newActivity({ date: state.view === 'plan' && state.planWeek > today() ? state.planWeek : today() });
   else if (ds.action === 'quickplan') newActivity({ date: today(), status: 'planned', type: ds.qpType, data: ds.qpMuscle ? { muscles: [ds.qpMuscle] } : {} });
+  else if (ds.action === 'planweek') {
+    let plan = [];
+    try { plan = JSON.parse(ds.plan || '[]'); } catch {}
+    if (plan.length) {
+      await db.saveMany(plan.map(w => ({
+        type: w.type, status: 'planned', date: w.date, duration_min: null,
+        data: w.muscle ? { muscles: [w.muscle] } : {}, notes: '',
+      })));
+      toast(`Semana planificada: ${plan.length} actividades añadidas`);
+      render();
+    }
+  }
   else if (ds.action === 'settings') openSettings();
   else if (ds.action === 'weight') openWeightLog(ds.weightDate || undefined);
   else if (ds.action === 'sync') { await db.sync(); toast(db.pendingCount() ? 'Sin conexión: se sincronizará más tarde' : 'Sincronizado', db.pendingCount() ? 'info' : 'ok'); }
