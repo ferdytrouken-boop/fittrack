@@ -19,7 +19,7 @@ export function stackedBars(buckets, { fmt = v => Math.round(v), height = 150, h
       const col = TYPES[t]?.color || color, name = TYPES[t]?.label || '';
       const h = (v / max) * (H - padB - padT);
       y -= h;
-      bars += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h - 1.5, 1)}" rx="3" style="fill:${col}"><title>${esc(b.label)} ${name}: ${fmt(v)}</title></rect>`;
+      bars += `<rect class="ch-bar" x="${x}" y="${y}" width="${bw}" height="${Math.max(h - 1.5, 1)}" rx="3" style="fill:${col}; --i:${i}"><title>${esc(b.label)} ${name}: ${fmt(v)}</title></rect>`;
     });
     if (totals[i] && (n <= 12 || i === n - 1))
       bars += `<text x="${x + bw / 2}" y="${y - 4}" class="ch-val">${fmt(totals[i])}</text>`;
@@ -68,7 +68,7 @@ export function ring(pct, { size = 88, stroke = 9, label = '', sub = '' } = {}) 
   return `<div class="ring" style="width:${size}px;height:${size}px">
     <svg viewBox="0 0 ${size} ${size}">
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-bg" stroke-width="${stroke}"/>
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg" stroke-width="${stroke}"
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg" stroke-width="${stroke}" style="--c:${c}"
         stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
     </svg><div class="ring-txt"><b>${label}</b><small>${sub}</small></div></div>`;
 }

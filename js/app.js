@@ -68,7 +68,16 @@ function card(a, { showDate = false, action = true } = {}) {
     ${action && a.status === 'planned' && a.date <= today() ? `<span class="act-cta" data-complete="${a.id}">${icon('check')}</span>` : ''}
   </button>`;
 }
-const empty = (txt, cta = '') => `<div class="empty">${icon('bolt', 'lg')}<p>${txt}</p>${cta}</div>`;
+const EMPTY_ILLO = `<svg class="empty-illo" viewBox="0 0 120 90" aria-hidden="true">
+  <ellipse class="ei-shadow" cx="60" cy="78" rx="26" ry="5"/>
+  <circle class="ei-body" cx="60" cy="48" r="26"/>
+  <path class="ei-eye" d="M48 47q3 4 6 0"/>
+  <path class="ei-eye" d="M66 47q3 4 6 0"/>
+  <path class="ei-mouth" d="M52 60q8 6 16 0"/>
+  <path class="ei-z ez1" d="M84 22h9l-9 10h9"/>
+  <path class="ei-z ez2" d="M94 14h6l-6 7h6"/>
+</svg>`;
+const empty = (txt, cta = '') => `<div class="empty">${EMPTY_ILLO}<p>${txt}</p>${cta}</div>`;
 
 // ── Cabecera y navegación ───────────────────────────────────
 const NAV = [
@@ -230,6 +239,8 @@ function coachCard() {
           <path class="m-mouth" d="M48 80q11 10 22 0"/>
           <path class="m-arm" d="M93 72q13-8 7-24"/>
         </g>
+        <path class="m-spark s1" d="M14 30l2.4 5.6L22 38l-5.6 2.4L14 46l-2.4-5.6L6 38l5.6-2.4z"/>
+        <path class="m-spark s2" d="M100 96l1.8 4.2L106 102l-4.2 1.8L100 108l-1.8-4.2L94 102l4.2-1.8z"/>
       </svg>
     </div>
     <div class="speech">
@@ -277,6 +288,11 @@ function viewHome() {
 
   return `
     <section class="hero">
+      <svg class="hero-blobs" viewBox="0 0 300 180" aria-hidden="true" preserveAspectRatio="none">
+        <circle class="blob b1" cx="250" cy="10" r="70"/>
+        <circle class="blob b2" cx="40" cy="170" r="55"/>
+        <circle class="blob b3" cx="290" cy="150" r="40"/>
+      </svg>
       <p class="hero-date">${fmtDateLong(t)}</p>
       <h2 class="hero-title">${name ? `¡Vamos, ${esc(name)}!` : '¡A por el día!'}</h2>
       <div class="hero-stats">
@@ -833,7 +849,11 @@ app.addEventListener('click', async e => {
   const ds = el.dataset;
   // ✓ dentro de una tarjeta: completar
   const comp = e.target.closest('[data-complete]');
-  if (comp) { e.stopPropagation(); const a = db.get(comp.dataset.complete); if (a) editActivity(a, { status: 'done' }); return; }
+  if (comp) {
+    e.stopPropagation();
+    comp.classList.add('pop'); setTimeout(() => comp.classList.remove('pop'), 500);
+    const a = db.get(comp.dataset.complete); if (a) editActivity(a, { status: 'done' }); return;
+  }
   if (ds.nav) { state.view = ds.nav; db.prefs.set('view', ds.nav); render(); window.scrollTo(0, 0); }
   else if (ds.action === 'add') newActivity({ date: state.view === 'plan' && state.planWeek > today() ? state.planWeek : today() });
   else if (ds.action === 'quickplan') newActivity({ date: today(), status: 'planned', type: ds.qpType, data: ds.qpMuscle ? { muscles: [ds.qpMuscle] } : {} });
