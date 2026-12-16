@@ -239,8 +239,9 @@ function coachCard() {
           <path class="m-mouth" d="M48 80q11 10 22 0"/>
           <path class="m-arm" d="M93 72q13-8 7-24"/>
         </g>
-        <path class="m-spark s1" d="M14 30l2.4 5.6L22 38l-5.6 2.4L14 46l-2.4-5.6L6 38l5.6-2.4z"/>
-        <path class="m-spark s2" d="M100 96l1.8 4.2L106 102l-4.2 1.8L100 108l-1.8-4.2L94 102l4.2-1.8z"/>
+        <path class="m-spark s1" d="M10 26l3.6 8.4L22 38l-8.4 3.6L10 50l-3.6-8.4L-2 38l8.4-3.6z"/>
+        <path class="m-spark s2" d="M104 92l2.7 6.3L113 101l-6.3 2.7L104 110l-2.7-6.3L95 101l6.3-2.7z"/>
+        <path class="m-spark s3" d="M96 18l2 4.8L103 25l-5 2.2L96 32l-2-4.8L89 25l5-2.2z"/>
       </svg>
     </div>
     <div class="speech">
@@ -293,6 +294,11 @@ function viewHome() {
         <circle class="blob b2" cx="40" cy="170" r="55"/>
         <circle class="blob b3" cx="290" cy="150" r="40"/>
       </svg>
+      <div class="hero-drift" aria-hidden="true">
+        <span class="hd i1">${icon('gym', 'lg')}</span>
+        <span class="hd i2">${icon('running', 'lg')}</span>
+        <span class="hd i3">${icon('cycling', 'lg')}</span>
+      </div>
       <p class="hero-date">${fmtDateLong(t)}</p>
       <h2 class="hero-title">${name ? `¡Vamos, ${esc(name)}!` : '¡A por el día!'}</h2>
       <div class="hero-stats">

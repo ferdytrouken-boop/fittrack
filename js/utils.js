@@ -78,4 +78,4 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 // Versión visible de la app (badge en la cabecera + pie de Ajustes). Súbela en cada
 // entrega junto con VERSION en sw.js, para poder comprobar a simple vista si un
 // dispositivo ya ha cargado los cambios nuevos o sigue con una copia en caché.
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
