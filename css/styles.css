@@ -36,31 +36,31 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--txt); font: 15px/1.45 var(--font); }
 body { min-height: 100dvh; overscroll-behavior-y: none; position: relative; }
-body::before, body::after {
-  content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
+/* Fondo ambiental: una sola capa ESTÁTICA (sin animar) detrás de todo.
+   Antes había dos capas animadas y desenfocadas de pantalla completa, lo cual,
+   combinado con el cristal esmerilado de las tarjetas, iba muy lento en
+   móviles modestos (recalcular el desenfoque de un fondo en movimiento, bajo
+   muchas tarjetas con backdrop-filter, es muy caro). Así se ve el mismo
+   ambiente de color sin el coste de rendimiento. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(45% 35% at 12% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
-    radial-gradient(40% 38% at 105% 10%, color-mix(in srgb, var(--accent2) 26%, transparent), transparent 60%),
-    radial-gradient(50% 42% at 50% 105%, color-mix(in srgb, var(--accent3) 22%, transparent), transparent 60%),
-    radial-gradient(35% 30% at 85% 85%, color-mix(in srgb, var(--c-bike) 18%, transparent), transparent 60%);
-  animation: aurora 22s ease-in-out infinite alternate;
+    radial-gradient(45% 35% at 12% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
+    radial-gradient(40% 38% at 105% 10%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 60%),
+    radial-gradient(50% 42% at 50% 105%, color-mix(in srgb, var(--accent3) 16%, transparent), transparent 60%),
+    radial-gradient(35% 30% at 85% 85%, color-mix(in srgb, var(--c-bike) 14%, transparent), transparent 60%);
 }
-body::after { animation-duration: 28s; animation-direction: alternate-reverse; opacity: .7; filter: blur(2px); }
 html, body { background: var(--bg); }
-@keyframes aurora {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  50%  { transform: translate3d(2%, -3%, 0) scale(1.08); }
-  100% { transform: translate3d(-3%, 2%, 0) scale(1.02); }
-}
-@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
-/* Vidrio esmerilado: aplicado a tarjetas y superficies elevadas */
-.hero, .act-card, .block > .list > *, .warn-block, .day, .kpi-card, .sport, .set-card,
-.coach, .icon-btn, .sync, .seg, .fchip, .pill, .chip span, .empty, .plan-tools, .badge-card {
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+/* Vidrio esmerilado: solo en las dos tarjetas principales (Hoy y el entrenador).
+   Aplicarlo también a cada tarjeta de lista (actividades, días del plan...)
+   hacía que la app fuera lenta, porque el navegador tiene que recalcular el
+   desenfoque de cada una por separado, y en listas largas son muchas a la vez. */
+.hero, .coach {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 .hero, .act-card, .warn-block, .day, .kpi-card, .sport, .set-card, .coach, .empty, .plan-tools {
-  box-shadow: 0 1px 0 var(--glass-hi) inset, 0 0 0 1px rgba(255,255,255,.04) inset, 0 14px 32px rgba(0,0,0,.32);
+  box-shadow: 0 1px 0 var(--glass-hi) inset, 0 0 0 1px rgba(255,255,255,.04) inset, 0 10px 22px rgba(0,0,0,.28);
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
@@ -137,12 +137,16 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
   background: var(--accent); color: var(--accent-ink);
   box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 30%, transparent), 0 2px 0 rgba(255,255,255,.4) inset;
   transform: rotate(-4deg);
-  animation: fabBreathe 3.2s ease-in-out infinite;
 }
-@keyframes fabBreathe {
-  0%, 100% { box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 30%, transparent), 0 2px 0 rgba(255,255,255,.4) inset; }
-  50%      { box-shadow: 0 10px 38px color-mix(in srgb, var(--accent) 55%, transparent), 0 2px 0 rgba(255,255,255,.4) inset; }
+/* Brillo "respirando": un pseudo-elemento con transform/opacity (barato para el
+   navegador), en vez de animar box-shadow directamente (fuerza repintar cada
+   fotograma y era parte de la lentitud). */
+.fab::after {
+  content: ''; position: absolute; inset: -6px; border-radius: inherit; z-index: -1;
+  background: var(--accent); opacity: .5;
+  animation: fabPulse 3.2s ease-in-out infinite;
 }
+@keyframes fabPulse { 0%, 100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.18); opacity: 0; } }
 .fab .ic { width: 30px; height: 30px; }
 .fab .ic svg { stroke-width: 2.6; }
 .fab:active { transform: rotate(-4deg) scale(.92); }
@@ -171,7 +175,7 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
 }
 /* Manchas decorativas flotantes (dibujos + movimiento suave) */
 .hero-blobs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; filter: blur(10px); opacity: .85; mix-blend-mode: screen; }
-.hero-blobs .blob { animation: blobfloat 9s ease-in-out infinite; transform-origin: center; }
+.hero-blobs .blob { animation: blobfloat 9s ease-in-out infinite; transform-origin: center; will-change: transform; }
 .hero-blobs .b1 { fill: var(--accent); animation-delay: 0s; }
 .hero-blobs .b2 { fill: var(--accent2); animation-delay: -3s; animation-duration: 11s; }
 .hero-blobs .b3 { fill: var(--accent3); animation-delay: -6s; animation-duration: 13s; }
@@ -181,7 +185,7 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
   66%      { transform: translate(14px, -16px) scale(.85); }
 }
 .hero-drift { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.hd { position: absolute; color: var(--txt); opacity: .14; }
+.hd { position: absolute; color: var(--txt); opacity: .14; will-change: transform; }
 .hd .ic { width: 46px; height: 46px; }
 .hd.i1 { top: 8%; left: 78%; animation: drift1 16s ease-in-out infinite; }
 .hd.i2 { top: 58%; left: 6%; animation: drift2 19s ease-in-out infinite; animation-delay: -5s; }
