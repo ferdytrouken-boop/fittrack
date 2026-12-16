@@ -25,6 +25,7 @@ App móvil (PWA para Android) para **registrar y planificar tu actividad física
 | 📜 **Historial** | Agrupado **por mes o por semana** (selector arriba), con filtros por deporte y totales. |
 | 📊 **Estadísticas** | Minutos por semana/mes (eje en **h:mm**), reparto por deporte, récords de running y bici, totales de caminata y elíptica, evolución del FTP, balance de fútbol, **días desde que entrenaste cada grupo muscular** y evolución del peso corporal. |
 | ⚖️ **Peso corporal** | Registra tu peso (pensado para hacerlo cada viernes), con recordatorio en Hoy si aún no lo has apuntado esa semana. Gráfica de evolución, historial editable y resumen en Estadísticas. Accesible desde Ajustes. |
+| 🤖 **Mascota / entrenador** | En la pestaña Hoy: un personaje animado que te anima y te orienta sin usar IA (por reglas): si hoy tienes Gimnasio o Tabla de abdominales planificados, te sugiere un ejercicio con un vídeo real de YouTube; si no, te avisa del grupo muscular que más abandonado tienes, o te anima a planificar la semana. |
 | 💾 **Backup** | Exportar / importar JSON desde Ajustes (incluye actividades y peso). |
 
 ---
@@ -60,15 +61,15 @@ No hay que compilar nada: son ficheros estáticos.
 
 1. Crea una cuenta gratuita en <https://supabase.com> y pulsa **New project** (elige región *West EU* y una contraseña).
 2. En el menú izquierdo: **SQL Editor → New query**, pega el contenido de `supabase/schema.sql` y pulsa **Run**.
-3. Ve a **Project Settings → API** y copia:
-   - **Project URL** (p. ej. `https://abcd1234.supabase.co`)
-   - **anon public key**
+3. Ve a **Project Settings → API Keys** y copia:
+   - **Project URL** (p. ej. `https://abcd1234.supabase.co`, sin `/rest/v1` al final)
+   - **Publishable key** (pestaña "Publishable and secret API keys", empieza por `sb_publishable_...`). En paneles antiguos se llama **anon public key** (empieza por `eyJ...`) — vale igual.
 4. Abre `js/config.js` y pégalos:
    ```js
    export const SUPABASE_URL = 'https://abcd1234.supabase.co';
-   export const SUPABASE_ANON_KEY = 'eyJhbGciOi...';
+   export const SUPABASE_ANON_KEY = 'sb_publishable_...';
    ```
-   > La *anon key* es pública por diseño; tus datos están protegidos por las políticas RLS del script (cada usuario sólo ve lo suyo). **Nunca** pongas la `service_role` key.
+   > Esta clave es pública por diseño; tus datos están protegidos por las políticas RLS del script (cada usuario sólo ve lo suyo). **Nunca** pongas la *secret key* ni la antigua `service_role` key.
 
 5. **Authentication → Providers → Email**: déjalo activado. Si no quieres confirmar el email al registrarte, desactiva *Confirm email* (más cómodo para uso personal).
 

@@ -1,6 +1,6 @@
 // FitTrack — aplicación principal
 import * as db from './db.js';
-import { TYPES, TYPE_ORDER, MUSCLES, MUSCLE_BY_ID, STATUS } from './catalog.js';
+import { TYPES, TYPE_ORDER, MUSCLES, MUSCLE_BY_ID, STATUS, ABS_TIP } from './catalog.js';
 import { icon } from './icons.js';
 import { openSheet, toast, ask } from './ui.js';
 import { newActivity, editActivity } from './form.js';
@@ -103,6 +103,84 @@ function render() {
     </nav>`;
 }
 
+// ── Mascota / entrenador virtual ────────────────────────────
+// Frases de ánimo variadas. Sin IA: se elige una de forma estable según el
+// día (misma frase todo el día, cambia al siguiente), para que no se note
+// "aleatorio" al re-renderizar la pantalla.
+const COACH_PHRASES = [
+  'Cada sesión cuenta, aunque sea corta. ¡Vamos!',
+  'Lo difícil ya lo hiciste: decidir moverte hoy.',
+  'Tu yo de dentro de un mes te lo va a agradecer.',
+  'No hace falta un día perfecto, con uno decente vale.',
+  'Un poco de hoy es mejor que mucho de "mañana empiezo".',
+  'La constancia gana siempre a la intensidad.',
+  'Estás más cerca de tu objetivo que ayer.',
+  'Si no tienes ganas, empieza 5 minutos y luego decides.',
+];
+function pickStable(pool, seed) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return pool[h % pool.length];
+}
+
+function coachMessage(t, all) {
+  // 1) Si hoy toca Gimnasio con grupo muscular, o Tabla de abdominales: sugerir un ejercicio con vídeo
+  const todaysGym = all.find(a => a.date === t && a.status !== 'skipped' && a.type === 'gym' && a.data?.muscles?.length);
+  if (todaysGym) {
+    const m = MUSCLE_BY_ID[todaysGym.data.muscles[0]];
+    if (m?.tip) return { text: `Hoy toca ${m.label.toLowerCase()}. Si te falta un ejercicio, prueba con ${m.tip.exercise}.`, tip: m.tip };
+  }
+  if (all.some(a => a.date === t && a.status !== 'skipped' && a.type === 'abs')) {
+    return { text: 'Hoy toca tabla de abdominales. Aquí tienes una rutina para seguirla paso a paso.', tip: ABS_TIP };
+  }
+
+  // 2) El grupo muscular más abandonado (si ya has entrenado gimnasio alguna vez)
+  const gymsDone = all.filter(a => a.type === 'gym' && a.status === 'done' && a.data?.muscles?.length);
+  if (gymsDone.length) {
+    const rows = MUSCLES.map(m => {
+      const last = gymsDone.filter(a => a.data.muscles.includes(m.id)).map(a => a.date).sort().pop();
+      return { m, ago: last ? diffDays(last, t) : Infinity };
+    }).sort((a, b) => b.ago - a.ago);
+    const neglected = rows[0];
+    if (neglected.ago === Infinity || neglected.ago > 9) {
+      const txt = neglected.ago === Infinity
+        ? `Aún no le has metido a ${neglected.m.label.toLowerCase()}. ¿Te animas hoy?`
+        : `Llevas ${neglected.ago} días sin entrenar ${neglected.m.label.toLowerCase()}. Prueba con ${neglected.m.tip.exercise}.`;
+      return { text: txt, tip: neglected.m.tip };
+    }
+  }
+
+  // 3) Nada planificado el resto de la semana
+  const ws = weekStart(t), we = addDays(ws, 6);
+  const restWeek = all.filter(a => a.date >= t && a.date <= we && a.status === 'planned');
+  if (!restWeek.length) return { text: 'Esta semana todavía no tienes nada planificado — organiza algo en la pestaña Plan.' };
+
+  // 4) Frase de ánimo general, estable para hoy
+  return { text: pickStable(COACH_PHRASES, t) };
+}
+
+function coachCard() {
+  const msg = coachMessage(today(), db.all());
+  return `<section class="coach">
+    <div class="mascot" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <g class="m-bob">
+          <circle class="m-body" cx="60" cy="68" r="36"/>
+          <path class="m-bolt" d="M66 36L52 62h11L58 90l24-34H70l10-20z"/>
+          <circle class="m-eye" cx="45" cy="64" r="5"/>
+          <circle class="m-eye" cx="73" cy="64" r="5"/>
+          <path class="m-mouth" d="M48 80q11 10 22 0"/>
+          <path class="m-arm" d="M93 72q13-8 7-24"/>
+        </g>
+      </svg>
+    </div>
+    <div class="speech">
+      <p>${esc(msg.text)}</p>
+      ${msg.tip ? `<a class="btn ghost sm" href="${esc(msg.tip.url)}" target="_blank" rel="noopener noreferrer">${icon('play')} "${esc(msg.tip.exercise)}" en YouTube</a>` : ''}
+    </div>
+  </section>`;
+}
+
 // ── Vista: HOY ──────────────────────────────────────────────
 function viewHome() {
   const t = today();
@@ -142,11 +220,13 @@ function viewHome() {
         <div class="kpis">
           <div class="kpi">${icon('clock')}<b>${fmtMin(wMin)}</b><small>esta semana</small></div>
           <div class="kpi">${icon('route')}<b>${fmtNum(wKm)} km</b><small>corriendo</small></div>
-          <div class="kpi">${icon('flame')}<b>${streak} ${streak === 1 ? 'día' : 'días'}</b><small>de racha</small></div>
+          <div class="kpi ${streak ? 'kpi-lit' : ''}">${icon('flame')}<b>${streak} ${streak === 1 ? 'día' : 'días'}</b><small>de racha</small></div>
         </div>
       </div>
       <div class="week-dots">${dots}</div>
     </section>
+
+    ${coachCard()}
 
     ${!weighedFriday ? `<section class="block warn-block t-weight">
       <h3>${icon('scale')} Pésate este viernes</h3>

@@ -135,6 +135,8 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
 .kpis { display: grid; gap: 8px; flex: 1; }
 .kpi { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 8px; }
 .kpi .ic { color: var(--accent); width: 18px; height: 18px; }
+.kpi-lit .ic { color: var(--c-run); animation: flicker 1.4s ease-in-out infinite; transform-origin: center; }
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.12) rotate(-4deg); opacity: .85; } }
 .kpi b { font: 700 19px var(--font-d); letter-spacing: .02em; }
 .kpi small { color: var(--muted); font-size: 12px; }
 .ring { position: relative; flex: none; }
@@ -181,13 +183,33 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
 .badge.planned { color: var(--accent); }
 .badge.skipped { color: var(--danger); }
 
+/* Mascota / entrenador virtual */
+.coach {
+  display: flex; align-items: center; gap: 12px; margin: 16px 0;
+  padding: 14px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line);
+}
+.mascot { flex: none; width: 64px; height: 64px; }
+.mascot svg { width: 100%; height: 100%; overflow: visible; }
+.m-body { fill: var(--accent); }
+.m-bolt { fill: var(--accent-ink); opacity: .85; }
+.m-eye { fill: var(--accent-ink); animation: blink 4.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+.m-mouth { fill: none; stroke: var(--accent-ink); stroke-width: 3; stroke-linecap: round; opacity: .85; }
+.m-arm { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; animation: wave 1.6s ease-in-out infinite; transform-origin: 93px 72px; transform-box: fill-box; }
+.m-bob { animation: bob 3s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.12); } }
+@keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(22deg); } }
+.speech { flex: 1; min-width: 0; }
+.speech p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.35; }
+.speech .btn { height: 36px; padding: 0 12px; font-size: 12.5px; }
+
 .warn-block { padding: 14px; border-radius: var(--r); background: rgba(255,176,32,.07); border: 1px solid rgba(255,176,32,.25); }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px; border-radius: var(--r); border: 1.5px dashed var(--line); color: var(--muted); text-align: center; }
 .empty p { margin: 0; font-size: 13.5px; }
 .empty > .ic { color: var(--line); }
 
 /* Botones */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 14px; font-weight: 700; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 14px; font-weight: 700; color: var(--txt); text-decoration: none; }
 .btn.sm { height: 38px; padding: 0 14px; font-size: 13.5px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.ghost { background: var(--card2); border: 1px solid var(--line); }

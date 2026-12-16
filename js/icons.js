@@ -29,6 +29,7 @@ export const ICONS = {
   abs: s(`<path d="M4 17c0-5 2-9 5-12l2.5 1.5L10 9l2 1c2.5-1.5 6.5-1 8 2.5 1 3-1 6.5-5 7.5H7a3 3 0 0 1-3-3z"/>`),
   scale: s(`<rect x="3" y="8" width="18" height="13" rx="3.2"/><path d="M8.5 8V6a3.5 3.5 0 0 1 7 0v2"/>
           <circle cx="12" cy="14.3" r="3"/><path d="M12 14.3l1.7-1.9"/>`),
+  play: s(`<circle cx="12" cy="12" r="9.5"/><path d="M10 8.3l6 3.7-6 3.7z" fill="currentColor" stroke="none"/>`),
 
   // Interfaz
   home: s(`<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>`),
