@@ -7,7 +7,7 @@ import { newActivity, editActivity } from './form.js';
 import { stackedBars, simpleBars, ring, lineChart } from './charts.js';
 import {
   today, addDays, weekStart, weekDays, isoWeek, diffDays, dow, dayNum, monShort, monthLabel,
-  fmtDate, fmtDateLong, relDay, fmtMin, fmtHours, fmtHM, fmtHMS, paceSec, fmtPace, fmtNum, num, esc, fromISO, toISO, nearestFriday, dowLong,
+  fmtDate, fmtDateLong, relDay, fmtMin, fmtHours, fmtHM, fmtHMS, paceSec, fmtPace, fmtNum, num, esc, fromISO, toISO, nearestFriday, dowLong, APP_VERSION,
 } from './utils.js';
 
 const app = document.getElementById('app');
@@ -91,7 +91,7 @@ function render() {
   const titles = { home: 'Hoy', plan: 'Planificación', history: 'Historial', stats: 'Estadísticas' };
   app.innerHTML = `
     <header class="topbar">
-      <div class="brand"><span class="logo">${icon('bolt')}</span><span>FIT<b>TRACK</b></span></div>
+      <div class="brand"><span class="logo">${icon('bolt')}</span><span>FIT<b>TRACK</b></span><span class="ver-badge">v${APP_VERSION}</span></div>
       <h1 class="view-title">${titles[state.view]}</h1>
       <div class="top-actions">${syncBadge()}
         <button class="icon-btn" data-action="settings" aria-label="Ajustes">${icon('settings')}</button></div>
@@ -672,7 +672,7 @@ function openSettings() {
         <p class="muted">En Chrome, abre el menú ⋮ → <b>Añadir a pantalla de inicio</b> / <b>Instalar aplicación</b>.</p>
         <button class="btn ghost" data-s="install" ${deferredInstall ? '' : 'hidden'}>Instalar ahora</button>
       </div>
-      <p class="muted center">FitTrack v1.0 · ${db.all().length} actividades guardadas</p>
+      <p class="muted center">FitTrack v${APP_VERSION} · ${db.all().length} actividades guardadas</p>
     </div>`);
 
   sheet.el.querySelector('[name=name]').addEventListener('change', e => { db.prefs.set('name', e.target.value.trim()); render(); });

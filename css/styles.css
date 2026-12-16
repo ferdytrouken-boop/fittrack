@@ -95,6 +95,11 @@ code { background: var(--card2); padding: 1px 5px; border-radius: 5px; font-size
   backdrop-filter: blur(8px);
 }
 .brand { display: flex; align-items: center; gap: 6px; font: 700 15px var(--font-d); letter-spacing: .12em; color: var(--muted); }
+.ver-badge {
+  font: 800 11px var(--font); letter-spacing: 0; text-transform: none;
+  padding: 2px 7px; border-radius: 99px; background: #FF2FA6; color: #fff;
+  box-shadow: 0 0 10px -1px rgba(255,47,166,.7);
+}
 .brand b { color: var(--txt); }
 .logo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); }
 .logo .ic { width: 15px; height: 15px; }

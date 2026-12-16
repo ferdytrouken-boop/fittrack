@@ -74,3 +74,8 @@ export const fmtNum = (n, d = 1) => (n == null || isNaN(n) ? '—' : Number(n).t
 export const num = v => (v === '' || v == null ? null : Number(String(v).replace(',', '.')));
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Versión visible de la app (badge en la cabecera + pie de Ajustes). Súbela en cada
+// entrega junto con VERSION en sw.js, para poder comprobar a simple vista si un
+// dispositivo ya ha cargado los cambios nuevos o sigue con una copia en caché.
+export const APP_VERSION = '1.6.0';
